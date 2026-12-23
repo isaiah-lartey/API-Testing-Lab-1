@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Builds unique data per test so tests are independent and repeatable on a running API. */
 public final class TestData {
@@ -25,7 +26,7 @@ public final class TestData {
     }
 
     public static LocalDate checkIn() {
-        return LocalDate.now().plusDays(30);
+        return LocalDate.now().plusDays(ThreadLocalRandom.current().nextInt(30, 300));
     }
 
     public static String reservation(long cabinId, LocalDate checkIn, LocalDate checkOut, int guests) {
