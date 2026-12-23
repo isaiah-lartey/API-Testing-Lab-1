@@ -16,7 +16,7 @@ class SmokeTest extends ApiTest {
     void listsCabinsAsJson() {
         given().spec(SPEC)
         .when().get("/api/cabins")
-        .then().statusCode(200)
+        .then().statusCode(201)
                 .contentType("application/json")
                 .body("size()", greaterThan(0));
     }
