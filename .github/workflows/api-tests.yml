@@ -33,6 +33,9 @@ jobs:
           -e API_BASE_URI=http://localhost:8080
           -v "$PWD/target:/tests/target"
           kakum-api-tests
+      - name: Take ownership of results
+        if: ${{ !cancelled() }}
+        run: sudo chown -R "$(id -u):$(id -g)" target
       - name: Generate Allure report
         if: ${{ !cancelled() }}
         run: npx --yes allure@3.33.0 awesome target/allure-results -o allure-report --single-file
@@ -46,3 +49,22 @@ jobs:
             target/allure-results
             target/surefire-reports
             api.log
+      - name: Upload Pages site
+        if: ${{ !cancelled() }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+  publish:
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
