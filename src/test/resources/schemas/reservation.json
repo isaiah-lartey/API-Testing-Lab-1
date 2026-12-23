@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["id", "cabinId", "checkIn", "checkOut", "guests", "guestName", "phone", "nights", "totalPrice", "status"],
+  "properties": {
+    "id": { "type": "string" },
+    "cabinId": { "type": "integer" },
+    "checkIn": { "type": "string" },
+    "checkOut": { "type": "string" },
+    "guests": { "type": "integer" },
+    "guestName": { "type": "string" },
+    "phone": { "type": "string" },
+    "nights": { "type": "integer" },
+    "totalPrice": { "type": "number" },
+    "status": { "enum": ["CONFIRMED", "CANCELLED"] }
+  }
+}
