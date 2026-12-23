@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["id", "cabinId", "checkIn", "checkOut", "guests", "guestName", "phone"],
+  "properties": {
+    "id": { "type": "integer" },
+    "cabinId": { "type": "integer" },
+    "checkIn": { "type": "string" },
+    "checkOut": { "type": "string" },
+    "guests": { "type": "integer" },
+    "guestName": { "type": "string" },
+    "phone": { "type": "string" }
+  }
+}

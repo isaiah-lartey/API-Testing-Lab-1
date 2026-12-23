@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["id", "name", "sleeps", "nightlyRate"],
+  "properties": {
+    "id": { "type": "integer" },
+    "name": { "type": "string" },
+    "sleeps": { "type": "integer" },
+    "nightlyRate": { "type": "number" }
+  }
+}
