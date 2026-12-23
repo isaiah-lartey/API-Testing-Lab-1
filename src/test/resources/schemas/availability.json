@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["cabinId", "from", "to", "available", "totalPrice", "occupied"],
+  "properties": {
+    "cabinId": { "type": "integer" },
+    "from": { "type": "string" },
+    "to": { "type": "string" },
+    "available": { "type": "boolean" },
+    "totalPrice": { "type": ["number", "null"] },
+    "occupied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkIn", "checkOut"],
+        "properties": {
+          "checkIn": { "type": "string" },
+          "checkOut": { "type": "string" }
+        }
+      }
+    }
+  }
+}
