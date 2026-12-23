@@ -5,6 +5,7 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Feature("Validation")
 class ReservationValidationTest extends ApiTest {
 
     private static final String RATE = "500.00";

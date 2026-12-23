@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.notNullValue;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
 import java.util.LinkedHashMap;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Feature("Bookings")
 class BookingTest extends ApiTest {
 
     private static final String ERROR_SCHEMA = "schemas/api-error.json";

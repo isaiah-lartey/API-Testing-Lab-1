@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 
+@Feature("Retry safety")
 class ReservationRetryTest extends ApiTest {
 
     @Test

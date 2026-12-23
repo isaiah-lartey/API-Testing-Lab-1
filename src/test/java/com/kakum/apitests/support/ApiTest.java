@@ -1,5 +1,6 @@
 package com.kakum.apitests.support;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
@@ -14,6 +15,7 @@ public abstract class ApiTest {
             .setBaseUri(BASE_URI)
             .setContentType(ContentType.JSON)
             .setAccept(ContentType.JSON)
+            .addFilter(new AllureRestAssured())
             .build();
 
     static {

@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.notNullValue;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Feature("Cabins")
 class CabinTest extends ApiTest {
 
     private static final String CABIN_SCHEMA = "schemas/cabin.json";

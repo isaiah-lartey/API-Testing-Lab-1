@@ -3,11 +3,13 @@ package com.kakum.apitests;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+@Feature("Contract")
 class ContractTest extends ApiTest {
 
     @Test

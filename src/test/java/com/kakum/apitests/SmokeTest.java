@@ -5,11 +5,13 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 
+import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+@Feature("Smoke")
 class SmokeTest extends ApiTest {
 
     @Test

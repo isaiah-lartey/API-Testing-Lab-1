@@ -33,11 +33,16 @@ jobs:
           -e API_BASE_URI=http://localhost:8080
           -v "$PWD/target:/tests/target"
           kakum-api-tests
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: npx --yes allure@3.33.0 awesome target/allure-results -o allure-report --single-file
       - name: Upload results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: |
+            allure-report
+            target/allure-results
             target/surefire-reports
             api.log
