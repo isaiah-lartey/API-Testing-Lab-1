@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.vscode/
+allure-results/
+allure-report/
+*.zip
