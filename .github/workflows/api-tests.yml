@@ -1,0 +1,43 @@
+name: api-tests
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: isaiah-lartey/Spring-Fundamentals-Lab-1
+          path: api
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Start API
+        run: |
+          mvn -B -q -f api/pom.xml package -DskipTests
+          java -jar api/target/*.jar > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/v3/api-docs > /dev/null && exit 0
+            sleep 2
+          done
+          cat api.log
+          exit 1
+      - name: Build test image
+        run: docker build -t kakum-api-tests .
+      - name: Run tests
+        run: >
+          docker run --rm --network host
+          -e API_BASE_URI=http://localhost:8080
+          -v "$PWD/target:/tests/target"
+          kakum-api-tests
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            target/surefire-reports
+            api.log
