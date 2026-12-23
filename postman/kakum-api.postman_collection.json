@@ -1,0 +1,753 @@
+{
+  "info": {
+    "name": "Kakum Lodge API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 Create own cabin",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };",
+              "pm.collectionVariables.set('rid', pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('rid2', pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('checkIn', d(30));",
+              "pm.collectionVariables.set('checkOut', d(33));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('cabinId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/cabins",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cabins"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman cabin {{$guid}}\",\"sleeps\":2,\"nightlyRate\":500.00}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 Reserve (new id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.test('Location ends with the id', () => pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/api/reservations/' + pm.collectionVariables.get('rid') + '$')));",
+              "pm.test('status CONFIRMED', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":2,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 Retry the same request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('same reservation', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('rid')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":2,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4 Overlapping dates, new id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));",
+              "pm.test('error shape', () => pm.expect(pm.response.json()).to.include.keys('status', 'message'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid2}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":2,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5 The refused id was not stored",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid2}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6 History has one CREATED",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('exactly one CREATED', () => pm.expect(pm.response.json().filter(e => e.type === 'CREATED').length).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid}}/history",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid}}",
+            "history"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7 Availability shows the stay",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('not available', () => pm.expect(pm.response.json().available).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/cabins/{{cabinId}}/availability?from={{checkIn}}&to={{checkOut}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cabins",
+            "{{cabinId}}",
+            "availability"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "{{checkIn}}"
+            },
+            {
+              "key": "to",
+              "value": "{{checkOut}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "8 Cancel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9 Cancelled record is kept",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('status CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Id that is not a UUID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/not-a-uuid",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "not-a-uuid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 List reservations for the cabin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('contains our reservation', () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get('rid')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/reservations?cabinId={{cabinId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations"
+          ],
+          "query": [
+            {
+              "key": "cabinId",
+              "value": "{{cabinId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Guests over capacity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid2}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":5,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13 Invalid body names the field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));",
+              "pm.test('fields.guests present', () => pm.expect(pm.response.json().fields).to.have.property('guests'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid2}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":0,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 Unknown cabin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{rid2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reservations",
+            "{{rid2}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":999999,\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":2,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 List cabins",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/cabins",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cabins"
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Front desk: create booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('bookingId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/bookings",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":2,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17 Front desk: read booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Front desk: update booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('guests updated', () => pm.expect(pm.response.json().guests).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cabinId\":{{cabinId}},\"checkIn\":\"{{checkIn}}\",\"checkOut\":\"{{checkOut}}\",\"guests\":1,\"guestName\":\"Postman Guest\",\"phone\":\"0240000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "19 Front desk: delete booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "20 Front desk: booking is gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        }
+      }
+    }
+  ]
+}
