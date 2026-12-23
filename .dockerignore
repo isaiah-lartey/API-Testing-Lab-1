@@ -1,0 +1,4 @@
+target/
+.git/
+allure-results/
+allure-report/
