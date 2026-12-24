@@ -19,16 +19,14 @@
 | `Location` on create | A link to the wrong resource |
 | Schemas with required fields and extras allowed | A missing or retyped field, without failing on new pricing fields |
 
-
-
 ## Findings
 
 - A missing `guests` value returns `400` "Malformed JSON body" with no field name, because the API reads it as a primitive number.
 
 ## Data
 
-Tests create their own cabins and run in random order. One availability test reads a seeded booking with fixed dates.
+Tests that write create their own cabins and bookings, and run in random order. Only the cabin read test relies on seed data (cabins 1–3).
 
 ## Pipeline proof
 
-A deliberately broken assertion turned the pipeline [red](https://github.com/isaiah-lartey/API-Testing-Lab-1/actions/runs/51326780314), then the commit was reverted.
+A deliberately broken assertion turned the pipeline [red](https://github.com/isaiah-lartey/API-Testing-Lab-1/actions/runs/51326780314), then the commit was reverted. Commits `d006728` (the break) and `a198ec5` (the revert) are intentional.

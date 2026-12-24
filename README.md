@@ -12,7 +12,7 @@ Automated tests for the [Kakum Lodge booking API](https://github.com/isaiah-lart
 | Tool | Used for |
 |---|---|
 | Git | Getting the code |
-| Java 21 and Maven | Running the API and the tests |
+| Java 21 and Maven | Running the API and the tests (check with `java -version` and `mvn -version`) |
 | Docker Desktop | Running the tests in a container |
 | Postman | Exploring the API by hand |
 
@@ -47,17 +47,21 @@ The exit code is 0 only if every test passes. On Linux, add `--add-host=host.doc
 
 ## Explore with Postman
 
-Import both files from `postman/`, select the `kakum local` environment, and run the whole collection in order.
+Import `postman/kakum-api.postman_collection.json` and `postman/kakum-local.postman_environment.json`, select the `kakum local` environment, and run the whole collection in order.
 
 ## Pipeline
 
 Every push starts the API, runs the tests in Docker, uploads the `test-results` artifact and builds the report. Pushes to `main` also publish the report to GitHub Pages. A failing test fails the run.
 
+> [!NOTE]
+> Commits `d006728` and `a198ec5` are a deliberate break and its revert, to show that the pipeline fails on a failing test.
+
+
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/test/java/.../support` | Shared request setup and test data |
+| `src/test/java/.../support` | Shared request setup, test data and the concurrency helper |
 | `src/test/java/.../apitests` | Tests, one class per feature |
 | `src/test/resources/schemas` | Response shapes |
 | `.github/workflows` | Pipeline |
