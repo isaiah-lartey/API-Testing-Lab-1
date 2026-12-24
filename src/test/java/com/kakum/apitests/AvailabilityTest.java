@@ -8,9 +8,9 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
+import io.qameta.allure.Feature;
 import io.restassured.response.ValidatableResponse;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,7 +22,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 @Feature("Availability")
 class AvailabilityTest extends ApiTest {
 
-    private static final String RATE = "500.00";
     private static final String AVAILABILITY_SCHEMA = "schemas/availability.json";
     private static final String ERROR_SCHEMA = "schemas/api-error.json";
     private static final int STAY_NIGHTS = 4;
@@ -41,7 +40,7 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void freeWindowIsAvailableAndPriced() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var from = TestData.checkIn();
 
         var json = check(cabin.id(), from, from.plusDays(3))
@@ -51,14 +50,14 @@ class AvailabilityTest extends ApiTest {
                 .body("occupied.size()", equalTo(0))
                 .extract().jsonPath();
 
-        var expected = new BigDecimal(RATE).multiply(BigDecimal.valueOf(3));
+        var expected = new BigDecimal(TestData.NIGHTLY_RATE).multiply(BigDecimal.valueOf(3));
         assertEquals(0, expected.compareTo(new BigDecimal(json.getString("totalPrice"))),
                 "total price is nights x nightly rate");
     }
 
     @Test
     void takenWindowIsUnavailableWithNoPriceAndShowsTheStay() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var from = TestData.checkIn();
         reserve(UUID.randomUUID(), cabin.id(), from, STAY_NIGHTS);
 
@@ -73,7 +72,7 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void cancelledStayNoLongerBlocksTheDates() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var from = TestData.checkIn();
         var id = UUID.randomUUID();
         reserve(id, cabin.id(), from, STAY_NIGHTS);
@@ -87,7 +86,7 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void sameDayTurnoverIsAvailableOnBothSides() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var from = TestData.checkIn();
         reserve(UUID.randomUUID(), cabin.id(), from, STAY_NIGHTS);
 
@@ -103,7 +102,7 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void laterStaysAreListedEvenWhenTheWindowIsFree() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var from = TestData.checkIn();
         reserve(UUID.randomUUID(), cabin.id(), from.plusDays(10), STAY_NIGHTS);
 
@@ -114,15 +113,17 @@ class AvailabilityTest extends ApiTest {
     }
 
     @Test
-    void seededFrontDeskBookingShowsAsOccupied() {
-        // Fixture: the API starts with a front-desk booking on seed cabin 2 from 2026-12-20 to 2026-12-23.
-        var seedCabin = 2;
-        var from = LocalDate.of(2026, 12, 19);
+    void frontDeskBookingShowsAsOccupied() {
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
+        var from = TestData.checkIn();
+        given().spec(SPEC).body(TestData.reservation(cabin.id(), from, from.plusDays(STAY_NIGHTS), 2))
+        .when().post("/api/bookings")
+        .then().statusCode(201);
 
-        check(seedCabin, from, from.plusDays(5))
+        check(cabin.id(), from, from.plusDays(STAY_NIGHTS))
                 .statusCode(200)
                 .body("available", equalTo(false))
-                .body("occupied.checkIn", hasItem("2026-12-20"));
+                .body("occupied.checkIn", hasItem(from.toString()));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -131,7 +132,7 @@ class AvailabilityTest extends ApiTest {
             "to before from,  30, 29"
     })
     void invalidRangeIs400(String scenario, int fromDays, int toDays) {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var today = LocalDate.now();
 
         check(cabin.id(), today.plusDays(fromDays), today.plusDays(toDays))
@@ -142,7 +143,7 @@ class AvailabilityTest extends ApiTest {
     @ParameterizedTest(name = "missing {0}")
     @CsvSource({"from", "to"})
     void missingQueryParameterIs400(String missing) {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var request = given().spec(SPEC);
         if (!missing.equals("from")) {
             request = request.queryParam("from", TestData.checkIn().toString());
@@ -157,7 +158,7 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void wrongDateFormatIs400() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
 
         given().spec(SPEC).queryParam("from", "22-01-2027").queryParam("to", "25-01-2027")
         .when().get("/api/cabins/{id}/availability", cabin.id())
@@ -166,10 +167,9 @@ class AvailabilityTest extends ApiTest {
 
     @Test
     void unknownCabinIs404() {
-        var cabin = TestData.newCabin(2, RATE);
         var from = TestData.checkIn();
 
-        check(cabin.id() + 1_000_000, from, from.plusDays(2))
+        check(TestData.UNKNOWN_ID, from, from.plusDays(2))
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
     }

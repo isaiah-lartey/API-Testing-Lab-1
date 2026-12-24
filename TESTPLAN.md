@@ -47,7 +47,7 @@ Reference: [API design](https://github.com/isaiah-lartey/Spring-Fundamentals-Lab
 | Cabins | Each writing test creates its own with `TestData.newCabin` |
 | Reservation id | `UUID.randomUUID()`; a retry reuses the same id and body |
 | Dates | Random check-in 30 to 299 days ahead; date-rule tests use offsets from today |
-| Seed data | Read only: cabins 1–3 (TC-CAB-001) and the front-desk booking on cabin 2 (TC-AVL-005) |
+| Seed data | Read only: cabins 1–3 (TC-CAB-001) |
 | Assertions | By id and computed values; list size only for a test's own cabin |
 
 ## 4. Endpoints
@@ -119,7 +119,7 @@ Unless a row says otherwise: valid JSON body, `Content-Type: application/json`, 
 | TC-AVL-002 | GET `/api/cabins/{cabinId}/availability` | Taken window | Positive | Reservation exists | Overlapping window | `200`; `available` false; `totalPrice` null; `occupied` lists the stay; schema |
 | TC-AVL-003 | GET `/api/cabins/{cabinId}/availability` | Cancelled stay ignored | Edge | Reservation cancelled | Its old window | `available` true; `occupied` empty |
 | TC-AVL-004 | GET `/api/cabins/{cabinId}/availability` | Same-day turnover | Edge | Reservation exists | `from` = its check-out; `to` = its check-in | `available` true |
-| TC-AVL-005 | GET `/api/cabins/{cabinId}/availability` | Seeded front-desk booking | Edge | Seed bookings loaded | Cabin 2, 19 to 24 Dec 2026 | `available` false; `occupied` includes 20 Dec |
+| TC-AVL-005 | GET `/api/cabins/{cabinId}/availability` | Front-desk booking blocks dates | Edge | Booking created on the test’s own cabin | The booking’s window | `available` false; `occupied` lists the booking |
 | TC-AVL-006 | GET `/api/cabins/{cabinId}/availability` | Bad dates | Negative | None | `from` = `to`; reversed; missing; bad format | `400` each |
 | TC-AVL-007 | GET `/api/cabins/{cabinId}/availability` | Unknown cabin; cabin id not a number | Negative | None | Id of no existing cabin; `abc` | `404`; `400` |
 | TC-AVL-008 | GET `/api/cabins/{cabinId}/availability` | Later stay listed | Edge | Reservation after the window | Free window | `available` true; `occupied` lists the later stay |
