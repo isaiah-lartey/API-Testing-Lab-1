@@ -5,9 +5,9 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
+import io.qameta.allure.Feature;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,7 @@ class SmokeTest extends ApiTest {
 
     @Test
     void reservingAFreeCabinReturns201WithLocation() {
-        var cabin = TestData.newCabin(2, "500.00");
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var id = UUID.randomUUID();
         var checkIn = TestData.checkIn();
 

@@ -5,14 +5,12 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
+import io.qameta.allure.Feature;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,26 +18,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 @Feature("Validation")
 class ReservationValidationTest extends ApiTest {
 
-    private static final String RATE = "500.00";
     private static final String ERROR_SCHEMA = "schemas/api-error.json";
 
     private static Map<String, Object> validBody(long cabinId) {
         var checkIn = TestData.checkIn();
-        var body = new LinkedHashMap<String, Object>();
-        body.put("cabinId", cabinId);
-        body.put("checkIn", checkIn.toString());
-        body.put("checkOut", checkIn.plusDays(3).toString());
-        body.put("guests", 2);
-        body.put("guestName", "Test Guest");
-        body.put("phone", "0240000000");
-        return body;
-    }
-
-    private static String json(Map<String, Object> body) {
-        return body.entrySet().stream()
-                .map(e -> "\"" + e.getKey() + "\":"
-                        + (e.getValue() instanceof String s ? "\"" + s + "\"" : e.getValue()))
-                .collect(Collectors.joining(",", "{", "}"));
+        return TestData.reservation(cabinId, checkIn, checkIn.plusDays(3), 2);
     }
 
     private static void assertNothingStored(long cabinId) {
@@ -61,7 +44,7 @@ class ReservationValidationTest extends ApiTest {
             "negative guests,    guests,    negative"
     })
     void invalidFieldIsRefusedAndNamed(String scenario, String field, String mode) {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var body = validBody(cabin.id());
         switch (mode) {
             case "missing" -> body.remove(field);
@@ -71,7 +54,7 @@ class ReservationValidationTest extends ApiTest {
             default -> throw new IllegalArgumentException(mode);
         }
 
-        given().spec(SPEC).body(json(body))
+        given().spec(SPEC).body(body)
         .when().put("/api/reservations/{id}", UUID.randomUUID())
         .then().statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
@@ -82,7 +65,7 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void guestsAboveCapacityAreRefusedAndAtCapacityAreAccepted() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var checkIn = TestData.checkIn();
 
         given().spec(SPEC).body(TestData.reservation(cabin.id(), checkIn, checkIn.plusDays(2), 3))
@@ -97,12 +80,12 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void missingGuestsIs400() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var body = validBody(cabin.id());
         body.remove("guests");
 
         // guests is a primitive int in the API, so a missing value is rejected as unreadable JSON, with no field name.
-        given().spec(SPEC).body(json(body))
+        given().spec(SPEC).body(body)
         .when().put("/api/reservations/{id}", UUID.randomUUID())
         .then().statusCode(400).body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
 
@@ -117,7 +100,7 @@ class ReservationValidationTest extends ApiTest {
             "stay of 366 nights,          30, 396"
     })
     void invalidDatesAreRefused(String scenario, int inDays, int outDays) {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var today = LocalDate.now();
 
         given().spec(SPEC)
@@ -130,7 +113,7 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void longestAllowedStayOf365NightsIsAccepted() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var checkIn = TestData.checkIn();
 
         given().spec(SPEC).body(TestData.reservation(cabin.id(), checkIn, checkIn.plusDays(365), 2))
@@ -140,11 +123,9 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void unknownCabinIs404() {
-        var cabin = TestData.newCabin(2, RATE);
         var checkIn = TestData.checkIn();
-        long unknownCabin = cabin.id() + 1_000_000;
 
-        given().spec(SPEC).body(TestData.reservation(unknownCabin, checkIn, checkIn.plusDays(2), 2))
+        given().spec(SPEC).body(TestData.reservation(TestData.UNKNOWN_ID, checkIn, checkIn.plusDays(2), 2))
         .when().put("/api/reservations/{id}", UUID.randomUUID())
         .then().statusCode(404).body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
     }
@@ -158,11 +139,11 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void wrongDateFormatIs400() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var body = validBody(cabin.id());
         body.put("checkIn", "22-01-2027");
 
-        given().spec(SPEC).body(json(body))
+        given().spec(SPEC).body(body)
         .when().put("/api/reservations/{id}", UUID.randomUUID())
         .then().statusCode(400).body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
     }
@@ -176,7 +157,7 @@ class ReservationValidationTest extends ApiTest {
 
     @Test
     void putWithAnIdThatIsNotAUuidIs400() {
-        var cabin = TestData.newCabin(2, RATE);
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var checkIn = TestData.checkIn();
 
         given().spec(SPEC).body(TestData.reservation(cabin.id(), checkIn, checkIn.plusDays(2), 2))

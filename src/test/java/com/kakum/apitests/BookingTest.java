@@ -7,10 +7,9 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.notNullValue;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
-import java.util.LinkedHashMap;
+import io.qameta.allure.Feature;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,18 +19,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 class BookingTest extends ApiTest {
 
     private static final String ERROR_SCHEMA = "schemas/api-error.json";
-    private static final long UNKNOWN_ID = 999_999_999L;
 
     private static Map<String, Object> validBody() {
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var checkIn = TestData.checkIn();
-        var body = new LinkedHashMap<String, Object>();
-        body.put("cabinId", TestData.newCabin(2, "500.00").id());
-        body.put("checkIn", checkIn.toString());
-        body.put("checkOut", checkIn.plusDays(3).toString());
-        body.put("guests", 2);
-        body.put("guestName", "Test Guest");
-        body.put("phone", "0240000000");
-        return body;
+        return TestData.reservation(cabin.id(), checkIn, checkIn.plusDays(3), 2);
     }
 
     private static int create(Map<String, Object> body) {
@@ -148,14 +140,14 @@ class BookingTest extends ApiTest {
             request.body(validBody());
         }
 
-        request.when().request(method, "/api/bookings/{id}", UNKNOWN_ID)
+        request.when().request(method, "/api/bookings/{id}", TestData.UNKNOWN_ID)
                 .then().statusCode(404).body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
     }
 
     @Test
     void unknownCabinIs404() {
         var body = validBody();
-        body.put("cabinId", UNKNOWN_ID);
+        body.put("cabinId", TestData.UNKNOWN_ID);
 
         given().spec(SPEC).body(body)
         .when().post("/api/bookings")

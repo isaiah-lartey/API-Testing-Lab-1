@@ -8,11 +8,12 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
 import com.kakum.apitests.support.TestData;
+import io.qameta.allure.Feature;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,13 +22,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 @Feature("Read and cancel")
 class ReservationReadCancelTest extends ApiTest {
 
-    private static final BigDecimal RATE = new BigDecimal("500.00");
+    private static final BigDecimal RATE = new BigDecimal(TestData.NIGHTLY_RATE);
     private static final int NIGHTS = 3;
 
-    private record Booked(UUID id, TestData.Cabin cabin, LocalDate checkIn, String body) {}
+    private record Booked(UUID id, TestData.Cabin cabin, LocalDate checkIn, Map<String, Object> body) {}
 
     private static Booked book() {
-        var cabin = TestData.newCabin(2, RATE.toPlainString());
+        var cabin = TestData.newCabin(2, TestData.NIGHTLY_RATE);
         var id = UUID.randomUUID();
         var checkIn = TestData.checkIn();
         var body = TestData.reservation(cabin.id(), checkIn, checkIn.plusDays(NIGHTS), 2);
@@ -141,9 +142,7 @@ class ReservationReadCancelTest extends ApiTest {
 
     @Test
     void filterOnACabinWithNoReservationsReturnsAnEmptyList() {
-        var booked = book();
-
-        given().spec(SPEC).queryParam("cabinId", booked.cabin().id() + 1_000_000)
+        given().spec(SPEC).queryParam("cabinId", TestData.UNKNOWN_ID)
         .when().get("/api/reservations")
         .then().statusCode(200).body("size()", equalTo(0));
     }

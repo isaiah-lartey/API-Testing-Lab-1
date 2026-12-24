@@ -7,11 +7,10 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.notNullValue;
 
-import io.qameta.allure.Feature;
 import com.kakum.apitests.support.ApiTest;
-import java.util.LinkedHashMap;
+import com.kakum.apitests.support.TestData;
+import io.qameta.allure.Feature;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,14 +20,9 @@ class CabinTest extends ApiTest {
 
     private static final String CABIN_SCHEMA = "schemas/cabin.json";
     private static final String ERROR_SCHEMA = "schemas/api-error.json";
-    private static final long UNKNOWN_ID = 999_999_999L;
 
     private static Map<String, Object> validBody() {
-        var body = new LinkedHashMap<String, Object>();
-        body.put("name", "Test cabin " + UUID.randomUUID());
-        body.put("sleeps", 2);
-        body.put("nightlyRate", 500);
-        return body;
+        return TestData.cabin(2, TestData.NIGHTLY_RATE);
     }
 
     @Test
@@ -106,7 +100,7 @@ class CabinTest extends ApiTest {
             request.body(validBody());
         }
 
-        request.when().request(method, "/api/cabins/{id}", UNKNOWN_ID)
+        request.when().request(method, "/api/cabins/{id}", TestData.UNKNOWN_ID)
                 .then().statusCode(404).body(matchesJsonSchemaInClasspath(ERROR_SCHEMA));
     }
 }
